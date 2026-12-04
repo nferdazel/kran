@@ -8,7 +8,7 @@
 # tanpa sumber. Unit-nya `ops/systemd/kran-web.container` — belum dipasang, hari ini Caddy masih
 # melayani direktori `web/` di host.
 
-FROM docker.io/library/node:24-alpine AS builder
+FROM docker.io/library/node:24-alpine@sha256:da569d43a16b0fb87cfd57abdbf55e8bf7175a19683ebca4328bbddb68061a4c AS builder
 
 # pnpm dari corepack pada versi yang dipatok `packageManager` di package.json, jadi image yang
 # dibangun di sini dan image yang dibangun CI menyelesaikan lockfile dengan cara yang sama.
@@ -36,7 +36,7 @@ RUN pnpm --filter @kran/web build
 ARG GIT_REV=dev
 RUN printf '{"rev":"%s","part":"web"}\n' "$GIT_REV" > apps/web/build/healthz
 
-FROM docker.io/library/nginx:1.30.7-alpine
+FROM docker.io/library/nginx:1.30.7-alpine@sha256:caf4e1e032a20f9c3c5e28fc7f25ffd768ad8677b4975c54193075997b3a97e3
 
 COPY apps/web/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=builder /src/apps/web/build/ /usr/share/nginx/html/

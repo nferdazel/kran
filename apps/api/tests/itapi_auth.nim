@@ -1286,10 +1286,16 @@ suite "akhir periode tanpa penerus lewat HTTP (O-043, D-046 butir 8)":
       body["effectiveTo"] = %sampai
     postJson(ParamsPath & "/" & AkhirKey & "/changes", body, makerToken)
 
+  # Tanggal relatif, bukan absolut: `effectiveFrom` di masa lalu ditolak lebih dulu
+  # (`effective_from_past`) sehingga yang diuji di sini tidak pernah tercapai setelah tanggal
+  # absolutnya lewat.
+  proc dayIso(offset: int): string =
+    format(utcNow() + initDuration(days = offset), "yyyy-MM-dd")
+
   test "effectiveTo tanpa penerus ditolak 400":
     # Nilai GLOBAL yang masih terbuka **tidak** menolong: persetujuan nilai ini justru memangkasnya
     # di `effectiveFrom`, sehingga tanggal setelah `effectiveTo` tidak punya nilai berlaku.
-    let reply = ajukan(tokenOf(login(MakerUser)), "2026-12-01", "2026-12-31")
+    let reply = ajukan(tokenOf(login(MakerUser)), dayIso(1), dayIso(31))
     check reply.code == 400
     check reply.body["params"]["reason"].getStr() == "effective_to_without_successor"
     checkProblem(ParamsPath & "/{key}/changes", "POST", "400", reply.body)
@@ -1300,10 +1306,10 @@ suite "akhir periode tanpa penerus lewat HTTP (O-043, D-046 butir 8)":
     # bukan buntu, tetapi memangkas nilai GLOBAL terbuka sampai `effective_from` penerus, sehingga
     # nilai terbatas di dalam rentang itu tidak bisa lagi diaktifkan (bertabrakan dengan riwayat
     # pangkasan itu, EXCLUDE).
-    let penerus = ajukan(makerToken, "2027-02-01", "")
+    let penerus = ajukan(makerToken, dayIso(60), "")
     check penerus.code == 201
 
-    let terbatas = ajukan(makerToken, "2027-01-01", "2027-02-01")
+    let terbatas = ajukan(makerToken, dayIso(30), dayIso(60))
     check terbatas.code == 201
     checkJson(ParamsPath & "/{key}/changes", "POST", "201", terbatas.body)
 
@@ -1311,9 +1317,9 @@ suite "akhir periode tanpa penerus lewat HTTP (O-043, D-046 butir 8)":
     let makerToken = tokenOf(login(MakerUser))
     let checkerToken = tokenOf(login(CheckerUser))
 
-    let penerus = ajukan(makerToken, "2027-04-01", "")
+    let penerus = ajukan(makerToken, dayIso(150), "")
     check penerus.code == 201
-    let terbatas = ajukan(makerToken, "2027-03-01", "2027-04-01")
+    let terbatas = ajukan(makerToken, dayIso(120), dayIso(150))
     check terbatas.code == 201
     let terbatasId = terbatas.body["paramValueId"].getStr()
 
