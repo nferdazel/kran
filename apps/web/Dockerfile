@@ -8,7 +8,7 @@
 # tanpa sumber. Unit-nya `ops/systemd/kran-web.container` — belum dipasang, hari ini Caddy masih
 # melayani direktori `web/` di host.
 
-FROM docker.io/library/node:24-alpine@sha256:da569d43a16b0fb87cfd57abdbf55e8bf7175a19683ebca4328bbddb68061a4c AS builder
+FROM docker.io/library/node:26-alpine@sha256:0b8e30cad39525bc7475b098af04fae90f37a981945a51bc129288087ec9129f AS builder
 
 # pnpm dari corepack pada versi yang dipatok `packageManager` di package.json, jadi image yang
 # dibangun di sini dan image yang dibangun CI menyelesaikan lockfile dengan cara yang sama.
